@@ -1,0 +1,52 @@
+name: Checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python manage.py test --settings=config.test_settings
+      - run: python -m playwright install --with-deps chromium
+      - run: python manage.py test accounts.browser_tests --settings=config.test_settings
+      - run: python -m pip_audit -r requirements.txt
+      - name: Configure a synthetic container instance
+        run: |
+          python scripts/setup_local.py
+          python - <<'PY'
+          from dotenv import set_key
+          values = {
+              'DJANGO_DEBUG': 'false',
+              'DJANGO_ALLOWED_HOSTS': 'gym.example.test',
+              'DJANGO_CSRF_TRUSTED_ORIGINS': 'https://gym.example.test',
+              'DJANGO_TRUST_PROXY': 'true',
+              'REGISTRATION_OPEN': 'false',
+              'EMAIL_BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+              'EMAIL_HOST': 'smtp.example.test',
+              'DEFAULT_FROM_EMAIL': 'noreply@example.test',
+          }
+          for name, value in values.items():
+              set_key('.env', name, value)
+          PY
+      - name: Build and verify the production container
+        run: |
+          docker compose up -d --build
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent -H 'Host: gym.example.test' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/accounts/login/ > /dev/null; then
+              docker compose exec -T web python manage.py check --deploy --fail-level WARNING
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs web
+          exit 1
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block head_title %}Account settings{% endblock %}
+{% block main %}
+<div class="workspace">
+  <nav class="workspace-nav" aria-label="Workspace"><a href="{% url 'workspace' %}">Your space</a><a href="{% url 'settings' %}" aria-current="page">Account</a></nav>
+  <div class="settings-heading"><p class="eyebrow">MAKE YOURSELF AT HOME</p><h1>Your account.</h1><p class="lead">A few essentials. All in one place.</p></div>
+  <div class="settings-list">
+    <section class="settings-row"><div><h2>Email address</h2><p class="account-email">{{ user.email }}</p><p class="help-text">Verified. Email changes aren't available in this release.</p></div><span class="status-text">Verified</span></section>
+    <section class="settings-row"><div><h2>Password</h2><p>Use a long, unique password for this account.</p></div><a href="{% url 'account_change_password' %}">Change password</a></section>
+    <section class="settings-row"><div><h2>Two-factor authentication</h2><p>Your authenticator is connected and required at sign in.</p></div><a href="{% url 'mfa_index' %}">Manage protection</a></section>
+    <section class="settings-row"><div><h2>Recovery codes</h2><p>Your backup way in if your authenticator is unavailable.</p></div><a href="{% url 'mfa_view_recovery_codes' %}">Manage codes</a></section>
+    <section class="settings-row danger-row"><div><h2>Delete account</h2><p>Permanently remove your account from this instance.</p></div><a href="{% url 'account_delete' %}">Delete account</a></section>
+  </div>
+</div>
+{% endblock %}

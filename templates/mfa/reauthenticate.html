@@ -1,0 +1,7 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Confirm it's you{% endblock %}
+{% block content %}
+<p class="eyebrow">CONFIRM YOUR IDENTITY</p><h1>A quick check.</h1>
+<p>Enter your authenticator code or an unused recovery code to continue.</p>
+<form method="post">{% csrf_token %}{% include "includes/fields.html" %}<button class="primary-button full-width" type="submit">Continue</button></form>
+{% endblock %}

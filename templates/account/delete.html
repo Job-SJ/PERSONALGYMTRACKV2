@@ -1,0 +1,9 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Delete account{% endblock %}
+{% block content %}
+<p class="eyebrow">YOUR CHOICE</p><h1>Leaving this space?</h1>
+<p>This permanently deletes your account, email address, authenticator and recovery codes from the live database. You will be signed out on every device.</p>
+<p class="help-text">Copies in the host's backups remain until those backups expire. This action cannot be undone.</p>
+<form method="post">{% csrf_token %}{% include "includes/fields.html" %}<button class="danger-button full-width" type="submit">Permanently delete my account</button></form>
+<p><a href="{% url 'settings' %}">Keep my account</a></p>
+{% endblock %}

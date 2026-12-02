@@ -1,0 +1,7 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Registration closed{% endblock %}
+{% block content %}
+<p class="eyebrow">PERSONAL ACCESS</p><h1>A smaller circle.</h1>
+<p>New accounts are currently closed on this instance. Contact the person hosting it if you need access.</p>
+<a class="primary-button" href="{% url 'account_login' %}">Back to sign in</a>
+{% endblock %}

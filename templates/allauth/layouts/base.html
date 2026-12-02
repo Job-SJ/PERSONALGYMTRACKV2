@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="auth-layout">
+  <section class="auth-story" aria-label="Welcome to PERSONALGYMTRACK">
+    <p class="eyebrow">YOUR SPACE. YOUR PACE.</p>
+    <h2>Built<br> around <span>you.</span></h2>
+    <p class="story-description">A personal place for the work you put in.<br>Simple by choice. Yours by design.</p>
+    <div class="story-bottom"><span class="short-rule" aria-hidden="true"></span><p>Personal. Private. Yours.</p></div>
+  </section>
+  <section class="auth-form">
+    {% block content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

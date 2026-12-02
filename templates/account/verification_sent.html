@@ -1,0 +1,8 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Check your email{% endblock %}
+{% block content %}
+<p class="eyebrow">ONE STEP CLOSER</p><h1>Check your inbox.</h1>
+<p>Follow the verification link in your email to confirm your address. The link expires after 24 hours.</p>
+<p class="help-text">Nothing there? Check your spam folder. You can sign in again to request another email.</p>
+<a class="primary-button" href="{% url 'account_login' %}">Back to sign in</a>
+{% endblock %}

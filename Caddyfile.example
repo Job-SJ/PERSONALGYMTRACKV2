@@ -1,0 +1,8 @@
+# Run Caddy on the host. Point this name to the server and allow ports 80/443.
+gym.example.com {
+    reverse_proxy 127.0.0.1:8000 {
+        # Overwrite forwarded values; never trust headers supplied by the visitor.
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

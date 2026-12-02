@@ -1,0 +1,9 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Account protection{% endblock %}
+{% block content %}
+<p class="eyebrow">ACCOUNT PROTECTION</p><h1>Keep your<br>way in.</h1>
+<p>Your authenticator is required each time you sign in. Keep its backup in a safe place.</p>
+<p><a class="primary-button" href="{% url 'mfa_view_recovery_codes' %}">Manage recovery codes</a></p>
+<p class="help-text">Two-factor authentication cannot be turned off on this instance. To use a new phone, transfer your authenticator using its own backup or export feature.</p>
+<a href="{% url 'settings' %}">Back to account settings</a>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block head_title %}Your space{% endblock %} · PERSONALGYMTRACK</title>
+  <link rel="icon" href="{% static 'mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <script src="{% static 'theme.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}" aria-label="PERSONALGYMTRACK home">
+      <img src="{% static 'mark.svg' %}" width="32" height="32" alt="">
+      <span>PERSONAL<span class="brand-weight">GYMTRACK</span></span>
+    </a>
+    <div class="header-actions">
+      {% if user.is_authenticated %}
+      <a class="quiet-link" href="{% url 'workspace' %}">Your space</a>
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
+      {% endif %}
+      <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch color theme">Light theme</button>
+    </div>
+  </header>
+  {% if messages %}
+  <div class="messages" aria-live="polite">
+    {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <main id="main" tabindex="-1">{% block main %}{% endblock %}</main>
+  <footer class="site-footer"><span>PERSONALGYMTRACK</span><span>A little consistency goes a long way.</span></footer>
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

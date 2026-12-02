@@ -1,0 +1,17 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Recovery codes{% endblock %}
+{% block content %}
+<p class="eyebrow">A BACKUP WAY IN</p><h1>Save these<br>for later.</h1>
+{% if can_view_codes %}
+<p>Keep these codes in your password manager or a safe place offline. Each works once if you lose access to your authenticator.</p>
+<p><strong>These codes are shown once.</strong> Save them before leaving this page.</p>
+<label for="recovery-codes">Your recovery codes</label>
+<textarea class="recovery-codes" id="recovery-codes" rows="10" readonly spellcheck="false">{% for code in unused_codes %}{{ code }}{% if not forloop.last %}
+{% endif %}{% endfor %}</textarea>
+<a class="primary-button full-width" href="{% url 'workspace' %}">I've saved my codes</a>
+{% else %}
+<p>{{ unused_codes|length }} of {{ total_count }} recovery codes remain. For your privacy, previously issued codes are no longer displayed.</p>
+{% endif %}
+{% if can_generate_codes %}<p><a href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a></p>{% endif %}
+<p class="form-switch"><a href="{% url 'settings' %}">Account settings</a></p>
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Please try again{% endblock %}
+{% block content %}<p class="eyebrow">PERSONALGYMTRACK</p><h1>{{ error_title }}</h1><p>{{ error_message|default:"Return to your space to continue." }}</p><a class="primary-button" href="{% url 'home' %}">Go home</a>{% endblock %}

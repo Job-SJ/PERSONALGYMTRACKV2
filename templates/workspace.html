@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block head_title %}Your space{% endblock %}
+{% block main %}
+<div class="workspace">
+  <nav class="workspace-nav" aria-label="Workspace"><a href="{% url 'workspace' %}" aria-current="page">Your space</a><a href="{% url 'settings' %}">Account</a></nav>
+  <section class="workspace-welcome">
+    <p class="eyebrow">WELCOME TO YOUR SPACE</p>
+    <h1>A fresh start.<br><span>Your own pace.</span></h1>
+    <p class="lead">Less noise. More room for you.</p>
+  </section>
+  <div class="workspace-content">
+    <section class="workspace-note">
+      <span class="short-rule" aria-hidden="true"></span>
+      <h2>You're all set.</h2>
+      <p>Your account is ready. Take a moment to save your recovery codes and review your settings.</p>
+      <p class="muted">Workout tracking isn't available yet. There's nothing to log or connect right now.</p>
+      <a class="primary-button" href="{% url 'settings' %}">Review account</a>
+    </section>
+    <section class="account-summary" aria-labelledby="account-summary-title">
+      <h2 id="account-summary-title">Your account</h2>
+      <dl class="detail-list"><div><dt>Email address</dt><dd>Verified</dd></div><div><dt>Authenticator</dt><dd>Connected</dd></div><div><dt>Recovery codes</dt><dd><a href="{% url 'mfa_view_recovery_codes' %}">Manage codes</a></dd></div></dl>
+      <p class="help-text">A space of your own, hosted on your terms.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

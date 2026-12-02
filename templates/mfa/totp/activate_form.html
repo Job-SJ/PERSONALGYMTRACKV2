@@ -1,0 +1,13 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Set up your authenticator{% endblock %}
+{% block content %}
+<p class="eyebrow">ONE MORE LAYER</p><h1>Keep it yours.</h1>
+<p>Scan this QR code with your authenticator app, then enter its six-digit code.</p>
+<div class="qr-code"><img src="{{ totp_svg_data_uri }}" width="208" height="208" alt="QR code for adding PERSONALGYMTRACK to your authenticator"></div>
+<details class="manual-key"><summary>Can't scan the code?</summary><p>Add this setup key to your authenticator. Keep it private.</p><code>{{ form.secret }}</code></details>
+<form method="post" action="{% url 'mfa_activate_totp' %}">
+  {% csrf_token %}{% include "includes/fields.html" %}
+  <button class="primary-button full-width" type="submit">Connect authenticator</button>
+</form>
+<p class="form-footnote">Next, save your recovery codes somewhere safe.</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Sign in{% endblock %}
+{% block content %}
+<p class="eyebrow">WELCOME BACK</p>
+<h1>Make room<br>for yourself.</h1>
+<p class="form-intro">Sign in to your personal space.</p>
+<form method="post" action="{% url 'account_login' %}">
+  {% csrf_token %}
+  {% include "includes/fields.html" %}
+  {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+  <button class="primary-button full-width" type="submit">Sign in</button>
+</form>
+{% if signup_url %}<p class="form-switch">New here? <a href="{{ signup_url }}">Create an account</a></p>{% endif %}
+<p class="form-footnote">Your authenticator code is required after signing in.</p>
+{% endblock %}
