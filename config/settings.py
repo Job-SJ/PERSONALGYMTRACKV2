@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from cryptography.fernet import Fernet
 from django.core.exceptions import ImproperlyConfigured
@@ -77,6 +78,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.mfa",
     "accounts.apps.AccountsConfig",
+    "fitness",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -207,8 +209,22 @@ if not DEBUG:
             "Set DEFAULT_FROM_EMAIL to your verified sending address."
         )
 
+INTEGRATION_ENCRYPTION_KEY = os.getenv("INTEGRATION_ENCRYPTION_KEY", "")
+if INTEGRATION_ENCRYPTION_KEY:
+    try:
+        Fernet(INTEGRATION_ENCRYPTION_KEY.encode())
+    except (ValueError, TypeError):
+        raise ImproperlyConfigured("Set a valid INTEGRATION_ENCRYPTION_KEY.") from None
+    if INTEGRATION_ENCRYPTION_KEY == MFA_ENCRYPTION_KEY:
+        raise ImproperlyConfigured("Use a separate key for integration credentials.")
+HEVY_COACH_SHARING = env_bool("HEVY_COACH_SHARING")
+OPEN_FOOD_FACTS_CONTACT = os.getenv("OPEN_FOOD_FACTS_CONTACT", "")
 LANGUAGE_CODE = "en"
-TIME_ZONE = "UTC"
+TIME_ZONE = os.getenv("DJANGO_TIME_ZONE", "UTC")
+try:
+    ZoneInfo(TIME_ZONE)
+except (ValueError, ZoneInfoNotFoundError):
+    raise ImproperlyConfigured("DJANGO_TIME_ZONE must be a valid IANA time zone.") from None
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"

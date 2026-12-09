@@ -16,14 +16,6 @@ def home(request):
     return redirect("workspace" if request.user.is_authenticated else "account_login")
 
 
-def workspace(request):
-    return render(request, "workspace.html")
-
-
-def settings_view(request):
-    return render(request, "settings.html")
-
-
 @sensitive_post_parameters("password")
 @require_http_methods(["GET", "POST"])
 @reauthentication_required

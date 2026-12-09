@@ -1,0 +1,5 @@
+<nav class="fitness-nav" aria-label="Fitness workspace">
+  {% for name, label in fitness_nav %}
+    <a href="{% url name %}" {% if request.resolver_match.url_name == name %}aria-current="page"{% elif name == "coach" and request.resolver_match.url_name == "conversation" %}aria-current="location"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

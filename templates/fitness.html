@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_title %}{{ title }}{% endblock %}
+{% block extra_head %}<script src="{% static 'fitness.js' %}" defer></script>{% endblock %}
+{% block main %}
+<div class="fitness-page">
+  <h1>{{ title }}</h1>
+  {% block content %}{% endblock %}
+</div>
+{% endblock %}

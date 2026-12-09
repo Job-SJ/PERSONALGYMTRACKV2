@@ -1,0 +1,71 @@
+{% extends "fitness.html" %}
+{% block content %}
+<nav class="inline-actions" aria-label="Food log date">
+  <a href="?date={{ yesterday|date:'Y-m-d' }}">Previous day</a>
+  <form method="get" class="inline-actions">
+    <label for="log-day">Log date</label><input id="log-day" type="date" name="date" value="{{ day|date:'Y-m-d' }}"><button>Go</button>
+  </form>
+  <a href="?date={{ tomorrow|date:'Y-m-d' }}">Next day</a>
+</nav>
+<p class="inline-actions"><a href="#food-form">Log food</a><a href="#food-lookup">Find a product</a></p>
+<div class="fitness-grid">
+<section class="panel">
+  <h2>{{ day|date:"j F Y" }}</h2>
+  <dl>
+    <dt>Calories (kcal)</dt><dd>{{ totals.kcal.value|default_if_none:"—" }}{% if goals.calories %} / {{ goals.calories }}{% endif %}{% if totals.kcal.missing %} · {{ totals.kcal.missing }} unknown{% endif %}</dd>
+    <dt>Protein (g)</dt><dd>{{ totals.protein.value|default_if_none:"—" }}{% if goals.protein %} / {{ goals.protein }}{% endif %}{% if totals.protein.missing %} · {{ totals.protein.missing }} unknown{% endif %}</dd>
+    <dt>Carbohydrates (g)</dt><dd>{{ totals.carbs.value|default_if_none:"—" }}{% if goals.carbs %} / {{ goals.carbs }}{% endif %}{% if totals.carbs.missing %} · {{ totals.carbs.missing }} unknown{% endif %}</dd>
+    <dt>Fat (g)</dt><dd>{{ totals.fat.value|default_if_none:"—" }}{% if goals.fat %} / {{ goals.fat }}{% endif %}{% if totals.fat.missing %} · {{ totals.fat.missing }} unknown{% endif %}</dd>
+  </dl>
+  <a href="{% url 'settings' %}">Set daily targets</a>
+  {% for meal, foods in meals %}
+  <div class="panel">
+    <h3>{{ meal }}</h3>
+    {% for food in foods %}
+      <div class="inline-actions"><span>{{ food.name }} · {{ food.grams }} g · {{ food.logged.kcal.value|default_if_none:"Unknown" }} kcal{% if food.barcode %} · <a href="https://world.openfoodfacts.org/product/{{ food.barcode }}" rel="noreferrer">Open Food Facts</a>{% endif %}</span><a href="?date={{ day|date:'Y-m-d' }}&amp;edit={{ food.pk }}#food-form">Edit</a></div>
+    {% empty %}<p>No food logged.</p>{% endfor %}
+  </div>
+  {% endfor %}
+</section>
+<div>
+<section class="panel" id="food-lookup">
+  <h2>Find a food</h2>
+  <form method="get" data-pending>
+    <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+    <label for="food-query">Product name or barcode</label><input id="food-query" name="q" value="{{ query }}" maxlength="100" required>
+    <button>Search</button><button type="button" id="barcode-start" hidden>Scan barcode</button>
+    <span data-status role="status"></span>
+  </form>
+  <video id="barcode-video" hidden muted playsinline></video>
+  <p id="barcode-status" role="status" hidden></p>
+  {% if lookup_error %}<p role="alert">{{ lookup_error }}</p>
+  {% elif query %}<ul>
+    {% for product in results %}<li><a href="?date={{ day|date:'Y-m-d' }}&amp;q={{ query|urlencode }}&amp;product={{ product.barcode }}#food-form">{{ product.name }} · {{ product.barcode }}</a></li>{% empty %}<li>No matching products.</li>{% endfor %}
+  </ul>{% endif %}
+  <p>Product data from <a href="https://world.openfoodfacts.org/" rel="noreferrer">Open Food Facts</a> under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL</a>. Check values against the package.</p>
+  {% if favorites %}<details><summary>Saved foods</summary><ul>
+    {% for food in favorites %}<li><a href="?date={{ day|date:'Y-m-d' }}&amp;saved={{ food.pk }}#food-form">{{ food.name }} · {{ food.grams }} g</a></li>{% endfor %}
+  </ul></details>{% endif %}
+</section>
+<section class="panel" id="food-form">
+  <h2>{% if entry %}Edit food{% else %}Log food{% endif %}</h2>
+  <p>Enter grams or clear that field and use a serving size and serving count. Leave unknown nutrient values blank.</p>
+  <form method="post" action="?date={{ day|date:'Y-m-d' }}#food-form">{% csrf_token %}{{ food_form.as_p }}
+    {% if entry %}<input type="hidden" name="id" value="{{ entry.pk }}"><button name="action" value="edit">Save changes</button>{% else %}<button name="action" value="add">Add food</button>{% endif %}
+  </form>
+  {% if entry %}<form method="post" action="?date={{ day|date:'Y-m-d' }}">{% csrf_token %}
+    <input type="hidden" name="id" value="{{ entry.pk }}"><button name="action" value="delete">Delete entry</button> <a href="?date={{ day|date:'Y-m-d' }}">Cancel</a>
+  </form>{% endif %}
+</section>
+<section class="panel">
+  <h2>Copy a meal into this day</h2>
+  <form method="post" action="?date={{ day|date:'Y-m-d' }}">{% csrf_token %}{{ copy_form.as_p }}<button name="action" value="copy">Copy meal</button></form>
+</section>
+</div>
+<section class="panel">
+  <h2>Calorie history</h2><p>Logged dates in the last 14 days through {{ day|date:"j M" }}.</p>
+  {% include "includes/chart.html" with chart=calorie_chart %}
+  <ul>{% for when, kcal in history %}<li>{{ when|date:"j M" }} · {{ kcal.value|default_if_none:"Unknown" }} kcal{% if kcal.missing %} · {{ kcal.missing }} entries without calorie values{% endif %}</li>{% empty %}<li>No entries in this period.</li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}

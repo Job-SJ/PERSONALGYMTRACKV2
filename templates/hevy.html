@@ -1,0 +1,29 @@
+{% extends "fitness.html" %}
+{% block content %}
+<p>Read-only workout history from Hevy.</p>
+{% if connection %}
+  {% if connection.synced_at %}<p>Last synced {{ connection.synced_at|date:"j M Y, H:i T" }}.</p>
+  {% else %}<p>First sync pending.</p>{% endif %}
+  {% if connection.error %}<p role="alert">{{ connection.error }}</p>{% endif %}
+  <form method="post" data-pending class="inline-actions">{% csrf_token %}
+    <button name="action" value="sync">{% if connection.synced_at %}Sync workouts{% else %}Import workout history{% endif %}</button>
+    {% if connection.synced_at %}<button name="action" value="full_sync">Reconcile full history</button>{% endif %}
+    <span data-status role="status"></span>
+  </form>
+{% else %}<p><a href="{% url 'settings' %}#hevy">Connect a Hevy Pro account</a> to import workouts.</p>{% endif %}
+<section class="panel">
+  <h2>Workouts</h2>
+  {% for workout in workouts %}
+  <details>
+    <summary>{{ workout.payload.title }} · {{ workout.occurred|date:"j M Y" }}{% if workout.minutes != None %} · {{ workout.minutes }} min{% endif %}</summary>
+    {% if workout.payload.description %}<p>{{ workout.payload.description }}</p>{% endif %}
+    {% for exercise in workout.payload.exercises %}
+      <p><strong>{{ exercise.title }}</strong>{% if exercise.notes %} · {{ exercise.notes }}{% endif %}</p>
+      <ul>{% for set in exercise.sets %}<li>{{ set.type|capfirst }}{% if set.reps != None %} · {{ set.reps }} reps{% endif %}{% if set.weight_kg != None %} · {{ set.weight_kg }} kg{% endif %}{% if set.duration_seconds %} · {{ set.duration_seconds }} s{% endif %}{% if set.distance_meters %} · {{ set.distance_meters }} m{% endif %}</li>{% endfor %}</ul>
+    {% endfor %}
+  </details>
+  {% empty %}<p>No workouts imported yet.</p>{% endfor %}
+  {% if workouts.has_previous %}<a href="?page={{ workouts.previous_page_number }}">Newer workouts</a>{% endif %}
+  {% if workouts.has_next %}<a href="?page={{ workouts.next_page_number }}">Older workouts</a>{% endif %}
+</section>
+{% endblock %}

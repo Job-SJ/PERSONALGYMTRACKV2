@@ -1,9 +1,7 @@
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Sign in{% endblock %}
 {% block content %}
-<p class="eyebrow">WELCOME BACK</p>
-<h1>Make room<br>for yourself.</h1>
-<p class="form-intro">Sign in to your personal space.</p>
+<h1>Sign in</h1>
 <form method="post" action="{% url 'account_login' %}">
   {% csrf_token %}
   {% include "includes/fields.html" %}

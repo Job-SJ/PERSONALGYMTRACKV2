@@ -6,6 +6,7 @@ data
 backups
 *.sqlite*
 *.db
+*.db-*
 *.pem
 *.key
 staticfiles
