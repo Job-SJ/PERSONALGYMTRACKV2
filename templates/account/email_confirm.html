@@ -1,12 +1,11 @@
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Confirm your email{% endblock %}
 {% block content %}
-<p class="eyebrow">YOUR ACCOUNT</p>
 {% if confirmation %}
-<h1>Make it official.</h1><p>Confirm that <strong>{{ confirmation.email_address.email }}</strong> is your email address.</p>
+<h1>Confirm your email</h1><p>Confirm that <strong>{{ confirmation.email_address.email }}</strong> is your email address.</p>
 <form method="post">{% csrf_token %}<button class="primary-button full-width" type="submit">Confirm email</button></form>
 {% else %}
-<h1>A new link is needed.</h1><p>This verification link has expired or has already been used. Sign in to request another.</p>
+<h1>Verification link unavailable</h1><p>This verification link has expired or has already been used. Sign in to request another.</p>
 <a class="primary-button" href="{% url 'account_login' %}">Go to sign in</a>
 {% endif %}
 {% endblock %}

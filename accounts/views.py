@@ -1,5 +1,6 @@
 from allauth.account.decorators import reauthentication_required
 from allauth.core import ratelimit
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.sessions.models import Session
@@ -14,6 +15,10 @@ from .sessions import SessionStore
 
 def home(request):
     return redirect("workspace" if request.user.is_authenticated else "account_login")
+
+
+def email_delivery(request):
+    return {"console_email": settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend"}
 
 
 @sensitive_post_parameters("password")

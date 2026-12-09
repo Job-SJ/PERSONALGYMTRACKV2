@@ -1,7 +1,7 @@
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Two-factor authentication{% endblock %}
 {% block content %}
-<p class="eyebrow">WELCOME BACK</p><h1>Just checking<br>it's you.</h1>
+<h1>Two-factor authentication</h1>
 <p>Enter the code from your authenticator app. You can also use an unused recovery code.</p>
 <form method="post">
   {% csrf_token %}{% include "includes/fields.html" %}

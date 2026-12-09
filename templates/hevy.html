@@ -19,7 +19,7 @@
     {% if workout.payload.description %}<p>{{ workout.payload.description }}</p>{% endif %}
     {% for exercise in workout.payload.exercises %}
       <p><strong>{{ exercise.title }}</strong>{% if exercise.notes %} · {{ exercise.notes }}{% endif %}</p>
-      <ul>{% for set in exercise.sets %}<li>{{ set.type|capfirst }}{% if set.reps != None %} · {{ set.reps }} reps{% endif %}{% if set.weight_kg != None %} · {{ set.weight_kg }} kg{% endif %}{% if set.duration_seconds %} · {{ set.duration_seconds }} s{% endif %}{% if set.distance_meters %} · {{ set.distance_meters }} m{% endif %}</li>{% endfor %}</ul>
+      <ul class="data-list">{% for set in exercise.sets %}<li>{{ set.type|capfirst }}{% if set.reps != None %} · {{ set.reps }} reps{% endif %}{% if set.weight_kg != None %} · {{ set.weight_kg }} kg{% endif %}{% if set.duration_seconds %} · {{ set.duration_seconds }} s{% endif %}{% if set.distance_meters %} · {{ set.distance_meters }} m{% endif %}</li>{% endfor %}</ul>
     {% endfor %}
   </details>
   {% empty %}<p>No workouts imported yet.</p>{% endfor %}

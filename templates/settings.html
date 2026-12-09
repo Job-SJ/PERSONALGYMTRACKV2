@@ -3,12 +3,12 @@
 <div class="fitness-grid">
 <section class="panel">
   <h2>Nutrition and weight goals</h2>
-  <form method="post">{% csrf_token %}{{ goal_form.as_p }}<button name="action" value="goals">Save goals</button></form>
+  <form method="post">{% csrf_token %}<div class="form-grid">{% include "includes/fields.html" with form=goal_form only %}</div><button name="action" value="goals">Save goals</button></form>
 </section>
 <section class="panel">
   <h2>Bodyweight</h2>
   {% if latest_weight %}<p>Latest {{ latest_weight.1 }} kg · {{ latest_weight.0|date:"j M Y" }}</p>{% else %}<p>No weigh-ins yet.</p>{% endif %}
-  <form method="post">{% csrf_token %}{{ weight_form.as_p }}<button name="action" value="weight">Save weigh-in</button></form>
+  <form method="post">{% csrf_token %}<div class="form-grid">{% include "includes/fields.html" with form=weight_form only %}</div><button name="action" value="weight">Save weigh-in</button></form>
 </section>
 <section class="panel" id="hevy">
   <h2>Hevy connection</h2>
@@ -17,13 +17,13 @@
     <p>Connected. <a href="{% url 'hevy' %}">Open sync and workout history</a>.</p>
     <form method="post">{% csrf_token %}<button name="action" value="disconnect_hevy">Disconnect and remove imported data</button></form>
   {% else %}
-    <form method="post" data-pending>{% csrf_token %}{{ hevy_form.as_p }}<button name="action" value="connect_hevy">Validate and connect</button><span data-status role="status"></span></form>
+    <form method="post" data-pending>{% csrf_token %}{% include "includes/fields.html" with form=hevy_form only %}<button name="action" value="connect_hevy">Validate and connect</button><span data-status role="status"></span></form>
   {% endif %}
 </section>
 <section class="panel" id="ai">
   <h2>Optional AI coach</h2>
   <p>OpenRouter receives the question and the data summary selected for that request. Leave the key blank to keep an existing key.</p>
-  <form method="post">{% csrf_token %}{{ ai_form.as_p }}<button name="action" value="coach_settings">Save coach settings</button></form>
+  <form method="post">{% csrf_token %}{% include "includes/fields.html" with form=ai_form only %}<button name="action" value="coach_settings">Save coach settings</button></form>
   {% if ai %}<form method="post">{% csrf_token %}<button name="action" value="disconnect_coach">Disconnect OpenRouter</button></form>{% endif %}
 </section>
 <section class="panel">

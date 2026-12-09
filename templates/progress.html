@@ -1,6 +1,6 @@
 {% extends "fitness.html" %}
 {% block content %}
-<form method="get" class="inline-actions">
+<form method="get" class="inline-actions toolbar filter-bar">
   <div><label for="period">Period</label><select id="period" name="days">{% for period in filters %}<option value="{{ period }}" {% if period == days %}selected{% endif %}>{{ period }} days</option>{% endfor %}</select></div>
   <div><label for="exercise">Exercise</label><select id="exercise" name="exercise"><option value="">All exercises</option>{% for key, name in report.exercises %}<option value="{{ key }}" {% if key == exercise %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
   <div><label for="muscle">Primary muscle</label><select id="muscle" name="muscle"><option value="">All muscles</option>{% for group in report.groups %}<option {% if group == muscle %}selected{% endif %}>{{ group }}</option>{% endfor %}</select></div>
@@ -12,28 +12,28 @@
   <h2>Training consistency</h2>
   <p><strong class="metric">{{ report.frequency.0 }} workouts</strong>{{ report.frequency.1 }} in the previous period · {{ report.active_days }} active days in this period.</p>
   {% include "includes/chart.html" with chart=frequency_chart %}
-  <details><summary>Weekly counts</summary><ul>{% for day, count in report.weekly %}<li>Week of {{ day|date:"j M" }} · {{ count }}</li>{% endfor %}</ul></details>
+  <details><summary>Weekly counts</summary><ul class="data-list">{% for day, count in report.weekly %}<li>Week of {{ day|date:"j M" }} · {{ count }}</li>{% endfor %}</ul></details>
 </section>
 <section class="panel">
   <h2>Training volume</h2>
   <p><strong class="metric">{{ report.volume.0 }} kg × reps</strong>{{ report.volume.1 }} kg × reps in the previous period.</p>
   {% include "includes/chart.html" with chart=volume_chart %}
-  <details><summary>Daily volume</summary><ul>{% for day, amount in report.volume_days %}<li>{{ day|date:"j M" }} · {{ amount }} kg × reps</li>{% empty %}<li>No eligible working sets.</li>{% endfor %}</ul></details>
+  <details><summary>Daily volume</summary><ul class="data-list">{% for day, amount in report.volume_days %}<li>{{ day|date:"j M" }} · {{ amount }} kg × reps</li>{% empty %}<li>No eligible working sets.</li>{% endfor %}</ul></details>
 </section>
 <section class="panel">
   <h2>Bodyweight</h2>
   {% if previous_weight %}<p>Last weigh-in in the previous period {{ previous_weight.1 }} kg on {{ previous_weight.0|date:"j M" }}.</p>{% endif %}
   {% include "includes/chart.html" with chart=weight_chart %}
-  <ul>{% for day, kg in weights %}<li>{{ day|date:"j M Y" }} · {{ kg }} kg</li>{% empty %}<li>No weigh-ins in this period.</li>{% endfor %}</ul>
+  <ul class="data-list">{% for day, kg in weights %}<li>{{ day|date:"j M Y" }} · {{ kg }} kg</li>{% empty %}<li>No weigh-ins in this period.</li>{% endfor %}</ul>
   <a href="{% url 'settings' %}">Log bodyweight</a>
 </section>
 <section class="panel">
   <h2>Working sets by primary muscle</h2>
-  <ul>{% for group, count in report.muscles %}<li>{{ group|capfirst }} · {{ count }}</li>{% empty %}<li>No eligible working sets.</li>{% endfor %}</ul>
+  <ul class="data-list">{% for group, count in report.muscles %}<li>{{ group|capfirst }} · {{ count }}</li>{% empty %}<li>No eligible working sets.</li>{% endfor %}</ul>
 </section>
 <section class="panel">
   <h2>Actual external-load records</h2>
-  <ul>{% for day, name, kg, reps in report.records %}<li>{{ day|date:"j M" }} · {{ name }} · {{ kg }} kg × {{ reps }}</li>{% empty %}<li>No new load records in this period.</li>{% endfor %}</ul>
+  <ul class="data-list">{% for day, name, kg, reps in report.records %}<li>{{ day|date:"j M" }} · {{ name }} · {{ kg }} kg × {{ reps }}</li>{% empty %}<li>No new load records in this period.</li>{% endfor %}</ul>
 </section>
 <section class="panel">
   <h2>Estimated one-rep max</h2>
@@ -42,7 +42,7 @@
     <details {% if exercise %}open{% endif %}><summary>{{ item.title }} · {{ item.peak }} kg{% if item.prior %} · previous {{ item.prior }} kg{% endif %}</summary>
       {% include "includes/chart.html" with chart=item.chart %}
       {% if item.plateau %}<p>Possible plateau. Peak estimates stayed within 2% across both periods, with at least four recent and two earlier training days.</p>{% endif %}
-      <ul>{% for day, kg in item.points %}<li>{{ day|date:"j M" }} · {{ kg }} kg estimated</li>{% endfor %}</ul>
+      <ul class="data-list">{% for day, kg in item.points %}<li>{{ day|date:"j M" }} · {{ kg }} kg estimated</li>{% endfor %}</ul>
     </details>
   {% empty %}<p>No comparable weighted sets in this period.</p>{% endfor %}
 </section>

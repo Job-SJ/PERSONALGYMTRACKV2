@@ -46,6 +46,17 @@ class AuthenticationTests(TransactionTestCase):
     def setUp(self):
         cache.clear()
 
+    def test_delivery_instructions_follow_active_email_backend(self):
+        routes = ("account_email_verification_sent", "account_reset_password_done")
+        for backend in ("console", "smtp"):
+            with override_settings(EMAIL_BACKEND=f"django.core.mail.backends.{backend}.EmailBackend"):
+                for route in routes:
+                    page = self.client.get(reverse(route))
+                    self.assertContains(page, "development terminal" if backend == "console" else "inbox")
+                    self.assertNotContains(page, "inbox" if backend == "console" else "development terminal")
+                    self.assertNotContains(page, "/accounts/confirm-email/")
+                    self.assertNotContains(page, "/accounts/password/reset/key/")
+
     def create_user(self, email="alex@example.test", verified=True):
         user = User.objects.create_user(
             username=email.split("@")[0], email=email, password=PASSWORD
@@ -115,7 +126,7 @@ class AuthenticationTests(TransactionTestCase):
         self.assertContains(codes_page, codes[0])
         hidden_page = self.client.get(reverse("mfa_view_recovery_codes"))
         self.assertNotContains(hidden_page, codes[0])
-        self.assertContains(self.client.get(reverse("workspace")), "You're all set.")
+        self.assertContains(self.client.get(reverse("workspace")), "Today's nutrition")
         self.client.get(reverse("account_logout"))
         self.assertIn("_auth_user_id", self.client.session, "GET must not sign out")
         self.client.post(reverse("account_logout"))
@@ -129,7 +140,7 @@ class AuthenticationTests(TransactionTestCase):
         self.client.post(reverse("mfa_authenticate"), {"code": "not-a-code"})
         self.assertNotIn("_auth_user_id", self.client.session)
         self.client.post(reverse("mfa_authenticate"), {"code": totp_code(secret)})
-        self.assertContains(self.client.get(reverse("workspace")), "You're all set.")
+        self.assertContains(self.client.get(reverse("workspace")), "Today's nutrition")
 
     def test_unverified_user_and_password_only_session_cannot_access_private_routes(
         self,

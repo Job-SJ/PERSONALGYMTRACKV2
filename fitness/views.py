@@ -58,9 +58,9 @@ def settings_view(request):
     post = request.POST if request.method == "POST" else {}
     action = post.get("action")
     goal_form = forms.GoalsForm(post if action == "goals" else None, instance=goals)
-    hevy_form = forms.HevyForm(post if action == "connect_hevy" else None)
+    hevy_form = forms.HevyForm(post if action == "connect_hevy" else None, auto_id="hevy_%s")
     ai_form = forms.CoachSettingsForm(
-        post if action == "coach_settings" else None,
+        post if action == "coach_settings" else None, auto_id="coach_%s",
         initial={"model": ai.model, "consent": ai.consent, "daily_limit": ai.daily_limit}
         if ai else {"daily_limit": 5},
     )
@@ -186,7 +186,7 @@ def calories(request):
             initial = selected
     food_form = forms.FoodForm(post if action in {"add", "edit"} else None, instance=entry,
                               initial=initial)
-    copy_form = forms.CopyMealForm(post if action == "copy" else None)
+    copy_form = forms.CopyMealForm(post if action == "copy" else None, auto_id="copy_%s")
     if action in {"add", "edit"} and (action == "add" or entry) and food_form.is_valid():
         food = food_form.save(commit=False)
         food.user, food.day = user, day

@@ -2,10 +2,10 @@
 {% block content %}
 <p>Chat is saved on this server. Each request sends your current question and the local summary you choose to OpenRouter.</p>
 {% if not enabled %}<p><a href="{% url 'settings' %}#ai">Set up OpenRouter and grant consent</a> to send a message.</p>{% endif %}
-<div class="fitness-grid">
+<div class="fitness-grid coach-grid">
   <section class="panel">
     <h2>Conversations</h2>
-    <ul>{% for item in conversations %}<li><a href="{% url 'conversation' item.pk %}" {% if item.pk == conversation.pk %}aria-current="page"{% endif %}>{{ item.title }}</a></li>{% empty %}<li>No conversations yet.</li>{% endfor %}</ul>
+    <ul class="data-list">{% for item in conversations %}<li><a href="{% url 'conversation' item.pk %}" {% if item.pk == conversation.pk %}aria-current="page"{% endif %}>{{ item.title }}</a></li>{% empty %}<li>No conversations yet.</li>{% endfor %}</ul>
     {% if conversations.has_previous %}<a href="?page={{ conversations.previous_page_number }}">Newer conversations</a>{% endif %}
     {% if conversations.has_next %}<a href="?page={{ conversations.next_page_number }}">Older conversations</a>{% endif %}
     <form method="post" action="{% url 'coach' %}">{% csrf_token %}

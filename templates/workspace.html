@@ -1,33 +1,40 @@
 {% extends "fitness.html" %}
 {% block content %}
-{% if not latest and nutrition.kcal.value == None and not weights %}<p>You're all set. <a href="{% url 'calories' %}">Log a meal</a> or <a href="{% url 'settings' %}#hevy">connect Hevy</a> to start building your overview.</p>{% endif %}
 <div class="fitness-grid">
 <section class="panel">
-  <h2><a href="{% url 'calories' %}">Today’s nutrition</a></h2>
-  <p>Calories <strong class="metric">{{ nutrition.kcal.value|default_if_none:"—" }}{% if goals.calories %} / {{ goals.calories }}{% endif %} kcal</strong></p>
-  {% if nutrition.kcal.missing %}<p>{{ nutrition.kcal.missing }} entries without calorie values.</p>{% endif %}
-  <p>Protein <strong class="metric">{{ nutrition.protein.value|default_if_none:"—" }}{% if goals.protein %} / {{ goals.protein }}{% endif %} g</strong></p>
-  {% if nutrition.protein.missing %}<p>{{ nutrition.protein.missing }} entries without protein values.</p>{% endif %}
+  <h2>Today's nutrition</h2>
+  <dl class="data-pairs">
+    <dt>Calories</dt><dd><strong>{{ nutrition.kcal.value|default_if_none:"—" }}</strong>{% if goals.calories %} / {{ goals.calories }}{% endif %} kcal</dd>
+    <dt>Protein</dt><dd><strong>{{ nutrition.protein.value|default_if_none:"—" }}</strong>{% if goals.protein %} / {{ goals.protein }}{% endif %} g</dd>
+  </dl>
+  {% if nutrition.kcal.missing %}<p class="help-text">{{ nutrition.kcal.missing }} entries without calorie values.</p>{% endif %}
+  {% if nutrition.protein.missing %}<p class="help-text">{{ nutrition.protein.missing }} entries without protein values.</p>{% endif %}
+  <a href="{% url 'calories' %}">Open food log</a>
 </section>
 <section class="panel">
-  <h2><a href="{% url 'hevy' %}">Training</a></h2>
-  {% if latest %}<p>Latest workout <strong class="metric">{{ latest.payload.title }}</strong>{{ latest.occurred|date:"j M Y" }}</p>{% else %}<p>No workouts imported.</p>{% endif %}
-  <p>{{ report.frequency.0 }} workouts across {{ report.active_days }} active days in the last 7 days{% if latest %}, compared with {{ report.frequency.1 }} workouts in the preceding 7 days{% endif %}.</p>
-  {% if connection.error %}<p>{{ connection.error }}</p>{% endif %}
-  <p>{% if connection.synced_at %}Hevy synced {{ connection.synced_at|date:"j M Y, H:i T" }}{% elif connection %}First sync pending{% else %}Hevy disconnected{% endif %}.</p>
+  <h2>Training</h2>
+  {% if latest %}<p><strong>{{ latest.payload.title }}</strong> · {{ latest.occurred|date:"j M Y" }}</p>{% else %}<p class="muted">No workouts imported.</p>{% endif %}
+  <dl class="data-pairs">
+    <dt>Last 7 days</dt><dd>{{ report.frequency.0 }} workouts</dd>
+    <dt>Active days</dt><dd>{{ report.active_days }}</dd>
+    {% if latest %}<dt>Prior 7 days</dt><dd>{{ report.frequency.1 }} workouts</dd>{% endif %}
+  </dl>
+  {% if connection.error %}<p class="help-text">{{ connection.error }}</p>{% endif %}
+  <p>{% if connection.synced_at %}<a href="{% url 'hevy' %}">Hevy</a> synced {{ connection.synced_at|date:"j M Y, H:i T" }}{% elif connection %}<a href="{% url 'hevy' %}">First sync pending</a>{% else %}<a href="{% url 'settings' %}#hevy">Connect Hevy</a>{% endif %}</p>
 </section>
 <section class="panel">
-  <h2><a href="{% url 'progress' %}">Bodyweight trend</a></h2>
+  <h2>Bodyweight trend</h2>
   {% include "includes/chart.html" with chart=weight_chart %}
-  {% for day, kg in weights %}<p>{{ day|date:"j M Y" }} · <strong>{{ kg }} kg</strong></p>{% empty %}<p>No weigh-ins yet.</p>{% endfor %}
+  <ul class="data-list">{% for day, kg in weights %}<li>{{ day|date:"j M Y" }} · <strong>{{ kg }} kg</strong></li>{% empty %}<li class="muted">No weigh-ins yet.</li>{% endfor %}</ul>
+  <a href="{% url 'progress' %}">View progress</a>
 </section>
 <section class="panel">
   <h2>Recent load records</h2>
-  {% for day, exercise, kg, reps in records %}<p>{{ exercise }} · {{ kg }} kg × {{ reps }} · {{ day|date:"j M" }}</p>{% empty %}<p>No new external-load records in the last 7 days.</p>{% endfor %}
+  <ul class="data-list">{% for day, exercise, kg, reps in records %}<li>{{ exercise }} · {{ kg }} kg × {{ reps }} · {{ day|date:"j M" }}</li>{% empty %}<li class="muted">No new external-load records in the last 7 days.</li>{% endfor %}</ul>
 </section>
 <section class="panel">
   <h2>Estimated strength</h2>
-  {% for item in progression %}<p>{{ item.title }} · {{ item.prior }} → {{ item.peak }} kg estimated 1RM</p>{% empty %}<p>Comparable working sets from both weeks are needed to see changes.</p>{% endfor %}
+  <ul class="data-list">{% for item in progression %}<li>{{ item.title }} · {{ item.prior }} → {{ item.peak }} kg estimated 1RM</li>{% empty %}<li class="muted">Comparable working sets from both weeks are needed to see changes.</li>{% endfor %}</ul>
 </section>
 </div>
 {% endblock %}

@@ -124,7 +124,7 @@ def coach(request, pk=None):
         ]
         prompt_form.fields["exercise"].widget = prompt_form.fields["exercise"].hidden_widget()
     if action == "new" and title_form.is_valid():
-        conversation = conversations.create(title=title_form.cleaned_data["title"])
+        conversation = Conversation.objects.create(user=user, title=title_form.cleaned_data["title"])
         return redirect("conversation", pk=conversation.pk)
     if conversation and action == "rename" and title_form.is_valid():
         conversation.title = title_form.cleaned_data["title"]

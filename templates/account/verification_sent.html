@@ -1,8 +1,12 @@
 {% extends "allauth/layouts/base.html" %}
-{% block head_title %}Check your email{% endblock %}
+{% block head_title %}Verify your email{% endblock %}
 {% block content %}
-<p class="eyebrow">ONE STEP CLOSER</p><h1>Check your inbox.</h1>
-<p>Follow the verification link in your email to confirm your address. The link expires after 24 hours.</p>
-<p class="help-text">Nothing there? Check your spam folder. You can sign in again to request another email.</p>
-<a class="primary-button" href="{% url 'account_login' %}">Back to sign in</a>
+<h1>Verify your email</h1>
+{% if console_email %}
+<p class="notice">The verification link is in the development terminal where Django is running. Open the link printed there, then confirm your address.</p>
+{% else %}
+<p>Open the verification link in your inbox to confirm your address. Check your spam folder if the message is missing.</p>
+{% endif %}
+<p class="help-text">The link expires after 24 hours. Sign in again to request another link.</p>
+<a class="button" href="{% url 'account_login' %}">Back to sign in</a>
 {% endblock %}

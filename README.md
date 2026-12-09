@@ -72,7 +72,22 @@ Production requires Django and MFA keys, explicit allowed hosts and an SMTP back
 
 ## SMTP delivery
 
-Development defaults to the console backend, which prints verification and reset links in the terminal. To send real email, set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST`, `EMAIL_PORT`, and `DEFAULT_FROM_EMAIL` to an address permitted by your mail provider. Configure `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` if required. A typical submission server uses port 587 with `EMAIL_USE_TLS=true`. For implicit TLS on port 465 use `EMAIL_USE_TLS=false` and `EMAIL_USE_SSL=true`.
+Development uses the console backend from `.env.example`. The verification and reset screens point to the terminal that is running Django. Open the link printed there to continue.
+
+For real email, update these values in your existing `.env` and restart the app.
+
+```dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+DEFAULT_FROM_EMAIL=PERSONALGYMTRACK <noreply@example.com>
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=
+EMAIL_HOST_PASSWORD=
+EMAIL_USE_TLS=true
+EMAIL_USE_SSL=false
+```
+
+Use your provider's SMTP host and an approved sender address. Fill in the credentials if the provider requires them. For implicit TLS on port 465, set `EMAIL_USE_TLS=false` and `EMAIL_USE_SSL=true`.
 
 ```sh
 python manage.py check_email
