@@ -1,8 +1,7 @@
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Create an account{% endblock %}
 {% block content %}
-<p class="eyebrow">A FRESH START</p>
-<h1>A space<br>of your own.</h1>
+<h1>Create an account</h1>
 <p class="form-intro">Create your account, verify your email, then connect an authenticator app.</p>
 <form method="post" action="{% url 'account_signup' %}">
   {% csrf_token %}

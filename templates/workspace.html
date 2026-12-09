@@ -1,26 +1,33 @@
-{% extends "base.html" %}
-{% block head_title %}Your space{% endblock %}
-{% block main %}
-<div class="workspace">
-  <nav class="workspace-nav" aria-label="Workspace"><a href="{% url 'workspace' %}" aria-current="page">Your space</a><a href="{% url 'settings' %}">Account</a></nav>
-  <section class="workspace-welcome">
-    <p class="eyebrow">WELCOME TO YOUR SPACE</p>
-    <h1>A fresh start.<br><span>Your own pace.</span></h1>
-    <p class="lead">Less noise. More room for you.</p>
-  </section>
-  <div class="workspace-content">
-    <section class="workspace-note">
-      <span class="short-rule" aria-hidden="true"></span>
-      <h2>You're all set.</h2>
-      <p>Your account is ready. Take a moment to save your recovery codes and review your settings.</p>
-      <p class="muted">Workout tracking isn't available yet. There's nothing to log or connect right now.</p>
-      <a class="primary-button" href="{% url 'settings' %}">Review account</a>
-    </section>
-    <section class="account-summary" aria-labelledby="account-summary-title">
-      <h2 id="account-summary-title">Your account</h2>
-      <dl class="detail-list"><div><dt>Email address</dt><dd>Verified</dd></div><div><dt>Authenticator</dt><dd>Connected</dd></div><div><dt>Recovery codes</dt><dd><a href="{% url 'mfa_view_recovery_codes' %}">Manage codes</a></dd></div></dl>
-      <p class="help-text">A space of your own, hosted on your terms.</p>
-    </section>
-  </div>
+{% extends "fitness.html" %}
+{% block content %}
+{% if not latest and nutrition.kcal.value == None and not weights %}<p>You're all set. <a href="{% url 'calories' %}">Log a meal</a> or <a href="{% url 'settings' %}#hevy">connect Hevy</a> to start building your overview.</p>{% endif %}
+<div class="fitness-grid">
+<section class="panel">
+  <h2><a href="{% url 'calories' %}">Today’s nutrition</a></h2>
+  <p>Calories <strong class="metric">{{ nutrition.kcal.value|default_if_none:"—" }}{% if goals.calories %} / {{ goals.calories }}{% endif %} kcal</strong></p>
+  {% if nutrition.kcal.missing %}<p>{{ nutrition.kcal.missing }} entries without calorie values.</p>{% endif %}
+  <p>Protein <strong class="metric">{{ nutrition.protein.value|default_if_none:"—" }}{% if goals.protein %} / {{ goals.protein }}{% endif %} g</strong></p>
+  {% if nutrition.protein.missing %}<p>{{ nutrition.protein.missing }} entries without protein values.</p>{% endif %}
+</section>
+<section class="panel">
+  <h2><a href="{% url 'hevy' %}">Training</a></h2>
+  {% if latest %}<p>Latest workout <strong class="metric">{{ latest.payload.title }}</strong>{{ latest.occurred|date:"j M Y" }}</p>{% else %}<p>No workouts imported.</p>{% endif %}
+  <p>{{ report.frequency.0 }} workouts across {{ report.active_days }} active days in the last 7 days{% if latest %}, compared with {{ report.frequency.1 }} workouts in the preceding 7 days{% endif %}.</p>
+  {% if connection.error %}<p>{{ connection.error }}</p>{% endif %}
+  <p>{% if connection.synced_at %}Hevy synced {{ connection.synced_at|date:"j M Y, H:i T" }}{% elif connection %}First sync pending{% else %}Hevy disconnected{% endif %}.</p>
+</section>
+<section class="panel">
+  <h2><a href="{% url 'progress' %}">Bodyweight trend</a></h2>
+  {% include "includes/chart.html" with chart=weight_chart %}
+  {% for day, kg in weights %}<p>{{ day|date:"j M Y" }} · <strong>{{ kg }} kg</strong></p>{% empty %}<p>No weigh-ins yet.</p>{% endfor %}
+</section>
+<section class="panel">
+  <h2>Recent load records</h2>
+  {% for day, exercise, kg, reps in records %}<p>{{ exercise }} · {{ kg }} kg × {{ reps }} · {{ day|date:"j M" }}</p>{% empty %}<p>No new external-load records in the last 7 days.</p>{% endfor %}
+</section>
+<section class="panel">
+  <h2>Estimated strength</h2>
+  {% for item in progression %}<p>{{ item.title }} · {{ item.prior }} → {{ item.peak }} kg estimated 1RM</p>{% empty %}<p>Comparable working sets from both weeks are needed to see changes.</p>{% endfor %}
+</section>
 </div>
 {% endblock %}

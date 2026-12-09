@@ -77,5 +77,7 @@ class WorkspaceSecurityMiddleware(MiddlewareMixin):
             "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         )
-        response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        resolved = getattr(request, "resolver_match", None)
+        camera = "(self)" if resolved and resolved.url_name == "calories" else "()"
+        response["Permissions-Policy"] = f"camera={camera}, microphone=(), geolocation=()"
         return response

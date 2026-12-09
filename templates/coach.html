@@ -1,0 +1,32 @@
+{% extends "fitness.html" %}
+{% block content %}
+<p>Chat is saved on this server. Each request sends your current question and the local summary you choose to OpenRouter.</p>
+{% if not enabled %}<p><a href="{% url 'settings' %}#ai">Set up OpenRouter and grant consent</a> to send a message.</p>{% endif %}
+<div class="fitness-grid">
+  <section class="panel">
+    <h2>Conversations</h2>
+    <ul>{% for item in conversations %}<li><a href="{% url 'conversation' item.pk %}" {% if item.pk == conversation.pk %}aria-current="page"{% endif %}>{{ item.title }}</a></li>{% empty %}<li>No conversations yet.</li>{% endfor %}</ul>
+    {% if conversations.has_previous %}<a href="?page={{ conversations.previous_page_number }}">Newer conversations</a>{% endif %}
+    {% if conversations.has_next %}<a href="?page={{ conversations.next_page_number }}">Older conversations</a>{% endif %}
+    <form method="post" action="{% url 'coach' %}">{% csrf_token %}
+      {% if not conversation %}{{ title_form.as_p }}{% else %}<label for="new-title">New conversation title</label><input id="new-title" name="title" maxlength="100" required>{% endif %}
+      <button name="action" value="new">New conversation</button>
+    </form>
+  </section>
+  {% if conversation %}
+  <section class="panel">
+    <h2>{{ conversation.title }}</h2>
+    <details {% if title_form.errors %}open{% endif %}><summary>Manage conversation</summary>
+      <form method="post">{% csrf_token %}{{ title_form.as_p }}<button name="action" value="rename">Rename</button></form>
+      <form method="post">{% csrf_token %}<button name="action" value="delete">Delete conversation</button></form>
+    </details>
+    {% if history.has_next %}<a href="?history={{ history.next_page_number }}">Older messages</a>{% endif %}
+    {% if history.has_previous %}<a href="?history={{ history.previous_page_number }}">Newer messages</a>{% endif %}
+    {% for item in history reversed %}
+      <article class="panel"><strong>{% if item.role == "user" %}You{% else %}Coach{% endif %}</strong><p class="chat-message">{{ item.text }}</p></article>
+    {% empty %}<p>Ask a question to start.</p>{% endfor %}
+    {% if enabled %}<form method="post" data-pending>{% csrf_token %}{{ prompt_form.as_p }}<button name="action" value="send">Send message</button><span data-status role="status"></span></form>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

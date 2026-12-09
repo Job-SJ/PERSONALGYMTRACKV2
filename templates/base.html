@@ -20,7 +20,7 @@
     </a>
     <div class="header-actions">
       {% if user.is_authenticated %}
-      <a class="quiet-link" href="{% url 'workspace' %}">Your space</a>
+      <a class="quiet-link" href="{% url 'settings' %}" {% if request.resolver_match.url_name == "settings" %}aria-current="page"{% endif %}>Account</a>
       <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
       {% endif %}
       <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch color theme">Light theme</button>
@@ -31,8 +31,10 @@
     {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
   </div>
   {% endif %}
+  {% if fitness_nav %}<div class="fitness-shell">{% include "includes/fitness_nav.html" %}{% endif %}
   <main id="main" tabindex="-1">{% block main %}{% endblock %}</main>
-  <footer class="site-footer"><span>PERSONALGYMTRACK</span><span>A little consistency goes a long way.</span></footer>
+  {% if fitness_nav %}</div>{% endif %}
+  <footer class="site-footer"><span>PERSONALGYMTRACK</span></footer>
   {% block extra_body %}{% endblock %}
 </body>
 </html>

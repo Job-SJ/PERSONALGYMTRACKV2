@@ -1,0 +1,5 @@
+{% if chart %}
+<svg class="trend-chart" viewBox="0 0 300 72" role="img" aria-label="{{ chart.label }}">
+  <polyline points="{{ chart.points }}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+</svg>
+{% endif %}
